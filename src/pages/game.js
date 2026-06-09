@@ -1877,6 +1877,71 @@ class MainScene extends Phaser.Scene {
     return allParticles
   }
 
+  animateConvergence(allParticles, blockPositions, wordBlockContainers, onComplete) {
+    const letterCount = blockPositions.length
+    if (letterCount === 0) {
+      onComplete?.()
+      return
+    }
+
+    const totalShards = SHARD_ROWS * SHARD_COLS
+    const groups = Array.from({ length: letterCount }, () => [])
+
+    allParticles.forEach(({ particle, col, row }) => {
+      const shardIndex = row * SHARD_COLS + col
+      const letterIndex = Math.floor((shardIndex / totalShards) * letterCount)
+      const clampedIndex = Math.min(letterIndex, letterCount - 1)
+      groups[clampedIndex].push(particle)
+    })
+
+    let completedGroups = 0
+
+    groups.forEach((particles, letterIndex) => {
+      const targetX = blockPositions[letterIndex]
+      const targetY = WORD_BLOCK_Y
+      const groupDelay = letterIndex * GALAXY_LETTER_STAGGER_MS + GALAXY_SCATTER_DURATION + 80
+      let arrivedCount = 0
+      const groupSize = particles.length
+
+      particles.forEach((particle, pIndex) => {
+        const particleDelay = groupDelay + pIndex * 8
+
+        this.tweens.add({
+          targets: particle,
+          x: targetX,
+          y: targetY,
+          duration: GALAXY_CONVERGE_DURATION,
+          delay: particleDelay,
+          ease: 'Cubic.in',
+          onComplete: () => {
+            this.tweens.add({
+              targets: particle,
+              alpha: 0,
+              duration: GALAXY_PARTICLE_FADE_DURATION,
+              ease: 'Quad.out',
+              onComplete: () => particle.destroy(),
+            })
+
+            arrivedCount++
+            if (arrivedCount === groupSize) {
+              const container = wordBlockContainers[letterIndex]
+              if (container) {
+                this.animateWordBlockPop(container, 0)
+              }
+
+              completedGroups++
+              if (completedGroups === letterCount) {
+                const lastGroupDelay = (letterCount - 1) * GALAXY_LETTER_STAGGER_MS
+                const totalDuration = GALAXY_CONVERGE_DURATION + GALAXY_PARTICLE_FADE_DURATION + lastGroupDelay
+                this.time.delayedCall(totalDuration, () => onComplete?.())
+              }
+            }
+          },
+        })
+      })
+    })
+  }
+
   createShardPhysics(shards, onComplete) {
     if (!this.physics || shards.length === 0) {
       onComplete?.()
