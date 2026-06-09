@@ -2145,6 +2145,7 @@ class MainScene extends Phaser.Scene {
     withStarSweep = true,
     playWordSoundAfterReveal = false,
     onRoundComplete = null,
+    manualReveal = false,
   } = {}) {
     if (!this.textures.exists(BLOCK_KEY)) {
       console.warn('[WordBlock] block texture not loaded:', BLOCK_PATH)
@@ -2177,7 +2178,9 @@ class MainScene extends Phaser.Scene {
         .setScale(WORD_BLOCK_SCALE_START)
         .setAlpha(0)
 
-      this.animateWordBlockPop(container, index * WORD_BLOCK_STAGGER_MS)
+      if (!manualReveal) {
+        this.animateWordBlockPop(container, index * WORD_BLOCK_STAGGER_MS)
+      }
       this.wordBlockContainers.push(container)
     })
 
@@ -2216,6 +2219,8 @@ class MainScene extends Phaser.Scene {
         (letters.length - 1) * WORD_BLOCK_STAGGER_MS + WORD_BLOCK_POP_DURATION
       this.time.delayedCall(blocksRevealDuration, onRoundComplete)
     }
+
+    return blockPositions
   }
 
   scheduleSuccessImageReveal(starSweepDuration = 0) {
