@@ -217,6 +217,8 @@ const GALAXY_DISSOLVE_DURATION = 300
 const GALAXY_CONVERGE_DURATION = 420
 const GALAXY_LETTER_STAGGER_MS = 160
 const GALAXY_PARTICLE_FADE_DURATION = 120
+const GALAXY_JITTER_X = 6
+const GALAXY_JITTER_Y = 4
 const BLOCK_KEY = 'wordBlock'
 const BLOCK_PATH = publicPath('asset/block.webp')
 const WORD_BLOCK_Y = 315
@@ -1822,18 +1824,21 @@ class MainScene extends Phaser.Scene {
     })
   }
 
+  // Caller is responsible for destroying returned particles (e.g. via animateConvergence).
   dissolveShards(shards) {
     const allParticles = []
 
     shards.forEach(({ sprite, col, row }) => {
+      if (!sprite || !sprite.active) return
+
       const stagger = (col + row) * 12
       const originX = sprite.x
       const originY = sprite.y
 
       this.tweens.add({
         targets: sprite,
-        x: originX + Phaser.Math.Between(-6, 6),
-        y: originY + Phaser.Math.Between(-4, 4),
+        x: originX + Phaser.Math.Between(-GALAXY_JITTER_X, GALAXY_JITTER_X),
+        y: originY + Phaser.Math.Between(-GALAXY_JITTER_Y, GALAXY_JITTER_Y),
         scaleX: 0,
         scaleY: 0,
         alpha: 0,
