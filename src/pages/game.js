@@ -1347,7 +1347,7 @@ class MainScene extends Phaser.Scene {
     }
 
     this.playWordExplosionBurst()
-    const blockPositions = this.showWordLetterBlocks({ manualReveal: true, revealSuccessImage: false })
+    const blockPositions = this.showWordLetterBlocks({ manualReveal: true, revealSuccessImage: false, withStarSweep: false })
     this.startGalaxyTransform(
       this.wordShards,
       blockPositions ?? [],
@@ -1837,6 +1837,10 @@ class MainScene extends Phaser.Scene {
   animateConvergence(allParticles, blockPositions, wordBlockContainers, onComplete) {
     const letterCount = blockPositions.length
     if (letterCount === 0 || allParticles.length === 0) {
+      allParticles.forEach(({ particle }) => {
+        this.tweens.killTweensOf(particle)
+        particle.destroy()
+      })
       onComplete?.()
       return
     }
@@ -1904,6 +1908,7 @@ class MainScene extends Phaser.Scene {
     }
 
     const allParticles = this.dissolveShards(wordShards)
+    this.wordShards = []
     this.animateConvergence(allParticles, blockPositions, wordBlockContainers, onComplete)
   }
 
