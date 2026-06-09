@@ -1822,6 +1822,56 @@ class MainScene extends Phaser.Scene {
     })
   }
 
+  dissolveShards(shards) {
+    const allParticles = []
+
+    shards.forEach(({ sprite, col, row }) => {
+      const stagger = (col + row) * 12
+      const originX = sprite.x
+      const originY = sprite.y
+
+      this.tweens.add({
+        targets: sprite,
+        x: originX + Phaser.Math.Between(-6, 6),
+        y: originY + Phaser.Math.Between(-4, 4),
+        scaleX: 0,
+        scaleY: 0,
+        alpha: 0,
+        duration: GALAXY_DISSOLVE_DURATION,
+        delay: stagger,
+        ease: 'Quad.in',
+        onComplete: () => sprite.destroy(),
+      })
+
+      for (let i = 0; i < GALAXY_PARTICLES_PER_SHARD; i++) {
+        const particle = this.add
+          .image(originX, originY, BIG_STAR_KEY)
+          .setOrigin(0.5)
+          .setScale(GALAXY_PARTICLE_SCALE)
+          .setTint(GALAXY_PARTICLE_TINT)
+          .setDepth(GALAXY_PARTICLE_DEPTH)
+          .setAlpha(0)
+
+        const scatterX = originX + Phaser.Math.Between(-GALAXY_SCATTER_RADIUS, GALAXY_SCATTER_RADIUS)
+        const scatterY = originY + Phaser.Math.Between(-GALAXY_SCATTER_RADIUS, GALAXY_SCATTER_RADIUS)
+
+        this.tweens.add({
+          targets: particle,
+          x: scatterX,
+          y: scatterY,
+          alpha: 1,
+          duration: GALAXY_SCATTER_DURATION,
+          delay: stagger + Phaser.Math.Between(0, 60),
+          ease: 'Quad.out',
+        })
+
+        allParticles.push({ particle, col, row })
+      }
+    })
+
+    return allParticles
+  }
+
   createShardPhysics(shards, onComplete) {
     if (!this.physics || shards.length === 0) {
       onComplete?.()
