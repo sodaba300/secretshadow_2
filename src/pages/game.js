@@ -1944,6 +1944,16 @@ class MainScene extends Phaser.Scene {
     })
   }
 
+  startGalaxyTransform(wordShards, blockPositions, wordBlockContainers, onComplete) {
+    if (wordShards.length === 0) {
+      onComplete?.()
+      return
+    }
+
+    const allParticles = this.dissolveShards(wordShards)
+    this.animateConvergence(allParticles, blockPositions, wordBlockContainers, onComplete)
+  }
+
   createShardPhysics(shards, onComplete) {
     if (!this.physics || shards.length === 0) {
       onComplete?.()
