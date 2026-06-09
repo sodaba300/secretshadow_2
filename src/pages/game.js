@@ -1399,8 +1399,16 @@ class MainScene extends Phaser.Scene {
     }
 
     this.playWordExplosionBurst()
-    this.showWordLetterBlocks()
-    this.createShardPhysics(this.wordShards, onComplete)
+    const blockPositions = this.showWordLetterBlocks({ manualReveal: true, revealSuccessImage: false })
+    this.startGalaxyTransform(
+      this.wordShards,
+      blockPositions ?? [],
+      this.wordBlockContainers,
+      () => {
+        this.scheduleSuccessImageReveal(0)
+        onComplete?.()
+      },
+    )
   }
 
   playWordExplosionBurst() {
