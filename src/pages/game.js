@@ -1886,12 +1886,9 @@ class MainScene extends Phaser.Scene {
                 this.animateWordBlockPop(container, 0)
               }
 
-              // TODO(Task 8): simplify timing — only GALAXY_PARTICLE_FADE_DURATION needed here
               completedGroups++
               if (completedGroups === letterCount) {
-                const lastGroupDelay = (letterCount - 1) * GALAXY_LETTER_STAGGER_MS
-                const totalDuration = GALAXY_CONVERGE_DURATION + GALAXY_PARTICLE_FADE_DURATION + lastGroupDelay
-                this.time.delayedCall(totalDuration, () => onComplete?.())
+                this.time.delayedCall(GALAXY_PARTICLE_FADE_DURATION + 80, () => onComplete?.())
               }
             }
           },
