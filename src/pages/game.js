@@ -219,6 +219,7 @@ const GALAXY_LETTER_STAGGER_MS = 160
 const GALAXY_PARTICLE_FADE_DURATION = 120
 const GALAXY_JITTER_X = 6
 const GALAXY_JITTER_Y = 4
+const GALAXY_PARTICLE_STAGGER_MS = 8
 const BLOCK_KEY = 'wordBlock'
 const BLOCK_PATH = publicPath('asset/block.webp')
 const WORD_BLOCK_Y = 315
@@ -1879,7 +1880,7 @@ class MainScene extends Phaser.Scene {
 
   animateConvergence(allParticles, blockPositions, wordBlockContainers, onComplete) {
     const letterCount = blockPositions.length
-    if (letterCount === 0) {
+    if (letterCount === 0 || allParticles.length === 0) {
       onComplete?.()
       return
     }
@@ -1904,7 +1905,7 @@ class MainScene extends Phaser.Scene {
       const groupSize = particles.length
 
       particles.forEach((particle, pIndex) => {
-        const particleDelay = groupDelay + pIndex * 8
+        const particleDelay = groupDelay + pIndex * GALAXY_PARTICLE_STAGGER_MS
 
         this.tweens.add({
           targets: particle,
@@ -1929,6 +1930,7 @@ class MainScene extends Phaser.Scene {
                 this.animateWordBlockPop(container, 0)
               }
 
+              // TODO(Task 8): simplify timing — only GALAXY_PARTICLE_FADE_DURATION needed here
               completedGroups++
               if (completedGroups === letterCount) {
                 const lastGroupDelay = (letterCount - 1) * GALAXY_LETTER_STAGGER_MS
